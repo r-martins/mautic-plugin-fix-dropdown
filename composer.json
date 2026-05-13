@@ -1,0 +1,42 @@
+{
+    "name": "r-martins/mautic-plugin-fix-dropdown",
+    "description": "Workaround/plugin: restores contact autofill on select/country fields when cached form HTML emits attributes before id=\"…\" or options use whitespace before closing >.",
+    "type": "mautic-plugin",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "mautic",
+        "mautic-plugin",
+        "forms",
+        "select",
+        "dropdown",
+        "autofill",
+        "preference center",
+        "FormFieldHelper"
+    ],
+    "homepage": "https://github.com/r-martins/mautic-plugin-fix-dropdown",
+    "support": {
+        "issues": "https://github.com/r-martins/mautic-plugin-fix-dropdown/issues",
+        "source": "https://github.com/r-martins/mautic-plugin-fix-dropdown"
+    },
+    "authors": [
+        {
+            "name": "Ricardo Martins",
+            "homepage": "https://github.com/r-martins"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "mautic/core-lib": "^7.0"
+    },
+    "extra": {
+        "install-directory-name": "FixDropdownBundle"
+    },
+    "autoload": {
+        "psr-4": {
+            "MauticPlugin\\FixDropdownBundle\\": ""
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

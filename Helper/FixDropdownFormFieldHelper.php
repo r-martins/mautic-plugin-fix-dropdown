@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace MauticPlugin\FixDropdownBundle\Helper;
 
+use Mautic\CoreBundle\Translation\Translator;
 use Mautic\FormBundle\Helper\FormFieldHelper;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
- * Decorates FormFieldHelper to fix select/country autofill against real-world cached HTML.
+ * Decoration-friendly subclass so type-hints accepting FormFieldHelper still pass PHP's checks.
  *
- * @see https://github.com/mautic/mautic (upstream issue / PR TBD)
+ * Delegates everything except fixed select/country handling to the inner helper (core instance).
+ *
+ * @see https://github.com/mautic/mautic (upstream fix TBD)
  */
-final class FixDropdownFormFieldHelper
+final class FixDropdownFormFieldHelper extends FormFieldHelper
 {
     public function __construct(
         private FormFieldHelper $inner,
+        Translator $translator,
+        ?ValidatorInterface $validator = null,
     ) {
+        parent::__construct($translator, $validator);
     }
 
     public function populateField($field, $value, $formName, &$formHtml): void
@@ -46,7 +53,6 @@ final class FixDropdownFormFieldHelper
         /*
          * Core uses str_replace on exact "<option value=\"{$sv}\">" but Grapes/page builder output can be:
          *   <option value="owner" >…   (note the space before >)
-         * Accept optional whitespace before the closing bracket.
          */
         $replace = preg_replace(
             '/<option\\s+value="'.$svRe.'"\\s*>/i',
@@ -55,33 +61,5 @@ final class FixDropdownFormFieldHelper
         );
 
         $formHtml = str_replace($origText, $replace, $formHtml);
-    }
-
-    public function sanitizeValue($value)
-    {
-        return $this->inner->sanitizeValue($value);
-    }
-
-    /**
-     * @return array<mixed[]>
-     */
-    public function getTypes(): array
-    {
-        return $this->inner->getTypes();
-    }
-
-    public function setTranslationKeyPrefix(): void
-    {
-        $this->inner->setTranslationKeyPrefix();
-    }
-
-    public function getFieldFilter(string $type): string
-    {
-        return $this->inner->getFieldFilter($type);
-    }
-
-    public function validateFieldValue($type, $value, $f = null): array
-    {
-        return $this->inner->validateFieldValue($type, $value, $f);
     }
 }
